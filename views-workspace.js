@@ -464,16 +464,15 @@
     const appliedApps = Object.values((st.internships && st.internships.applications) || {});
     const acc = window.SkillBridge.store.getCurrentAccount();
     const displayName = (acc && acc.name) || st.profile.name || 'Student';
-    const degreeLine = st.profile.college || (acc ? `Account: ${acc.email || acc.phone}` : 'Browsing as Visitor • Sign in to save a fixed account');
+    const degreeLine = st.profile.college || 'Open Access Student Workspace • Saved Automatically';
 
     el.innerHTML = `
       <div class="demo-banner">
         <div class="demo-banner-main">
           ${icon('info')}
-          <span><strong>${acc ? `Fixed Account Workspace (${esc(acc.name)}):` : 'Visitor Workspace (Demo Data):'}</strong> Progress updates live and saves locally in your browser.${!acc ? ' Sign in to keep a separate fixed account.' : ''}</span>
+          <span><strong>Personal Student Workspace:</strong> Progress updates live across Careers, Skills, Roadmaps, Projects, Internships &amp; Resume Builder and saves automatically in your browser.</span>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          ${!acc ? `<button type="button" class="btn btn-primary btn-xs" id="dash-open-login">${icon('logIn')} Sign In</button>` : `<button type="button" class="btn btn-soft btn-xs" id="dash-open-acc">${icon('user')} Account</button>`}
           <button type="button" class="btn btn-outline btn-xs" id="dash-edit-profile">${icon('edit')} Edit Profile</button>
           <button type="button" class="btn btn-danger-soft btn-xs" id="dash-reset-demo">${icon('refresh')} Reset</button>
         </div>
