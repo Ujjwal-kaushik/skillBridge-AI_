@@ -228,15 +228,7 @@
       });
     }
 
-    // Gently show Login / Visitor choice once if user hasn't picked a mode yet
-    const sess = window.SkillBridge.store.getSession();
-    if (sess.mode === 'guest' && window.SkillBridge.auth) {
-      setTimeout(() => {
-        if (!(window.SkillBridge.backend && window.SkillBridge.backend.getUser())) {
-          window.SkillBridge.auth.openAuthModal('main');
-        }
-      }, 650);
-    }
+    // Open access mode: visitors can use the entire website directly with no sign-in popup
 
     // Sync dependent views cleanly when store updates
     window.SkillBridge.store.subscribe((_state, topic) => {
