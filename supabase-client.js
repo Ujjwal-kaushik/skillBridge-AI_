@@ -99,7 +99,7 @@
       const niceName = provider.charAt(0).toUpperCase() + provider.slice(1);
       return {
         ok: false,
-        error: `${niceName} sign-in is not enabled yet in Supabase Auth. Enable it in Supabase Dashboard → Authentication → Providers (${error.message}).`
+        error: `${niceName} sign-in is coming soon (not enabled by the site admin yet). Please use Email & Password or continue as a Visitor.`
       };
     }
     return { ok: true };
@@ -112,7 +112,7 @@
     if (error) {
       return {
         ok: false,
-        error: `Phone SMS OTP requires an SMS provider (e.g., Twilio) configured in Supabase Dashboard → Authentication → Providers → Phone (${error.message}).`
+        error: `Phone SMS login is coming soon (SMS provider not enabled yet). Please use Email & Password or continue as a Visitor.`
       };
     }
     return { ok: true };
