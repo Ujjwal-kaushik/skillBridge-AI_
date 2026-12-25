@@ -359,58 +359,11 @@
   }
 
   function renderHeaderAuth() {
-    const sess = window.SkillBridge.store.getSession();
-    const acc = sess.account;
-    const sbUser = window.SkillBridge.backend && window.SkillBridge.backend.getUser();
-    const isAdmin = window.SkillBridge.backend && window.SkillBridge.backend.isAdmin();
-    const { icon } = window.SkillBridge.icons;
+    // Sign-in option hidden for open access; anyone can use the site directly
     const desktopSlot = document.getElementById('header-auth-slot');
     const mobileSlot = document.getElementById('mobile-auth-slot');
-    const displayName = (acc && acc.name) || (sbUser && sbUser.user_metadata && sbUser.user_metadata.full_name) || (sbUser && sbUser.email ? sbUser.email.split('@')[0] : '');
-
-    if (desktopSlot) {
-      desktopSlot.innerHTML = (acc || sbUser) ? `
-        <div style="display:flex;align-items:center;gap:8px">
-          ${isAdmin ? `<button type="button" class="btn btn-soft btn-xs" id="header-admin-btn" style="padding:7px 11px">${icon('database')} Admin</button>` : ''}
-          <button type="button" class="auth-chip-btn" id="open-account-btn" title="Manage account">
-            <span class="auth-avatar auth-avatar-xs">${esc(getInitials(displayName))}</span>
-            <span class="auth-chip-name">${esc(displayName.split(' ')[0] || 'Account')}</span>
-          </button>
-        </div>
-      ` : `
-        <button type="button" class="btn btn-glass btn-sm" id="open-login-btn">
-          ${icon('logIn')} Login
-        </button>
-      `;
-      const adm = desktopSlot.querySelector('#header-admin-btn');
-      adm && adm.addEventListener('click', () => window.SkillBridge.admin.openAdminPanel());
-      const btn = desktopSlot.querySelector('#open-account-btn, #open-login-btn');
-      btn && btn.addEventListener('click', () => openAuthModal((acc || sbUser) ? 'account' : 'main'));
-    }
-
-    if (mobileSlot) {
-      mobileSlot.innerHTML = (acc || sbUser) ? `
-        <div style="display:flex;flex-direction:column;gap:8px">
-          ${isAdmin ? `<button type="button" class="btn btn-soft btn-block" id="mobile-admin-btn">${icon('database')} Admin Database</button>` : ''}
-          <button type="button" class="btn btn-glass btn-block" id="mobile-account-btn">
-            <span class="auth-avatar auth-avatar-xs">${esc(getInitials(displayName))}</span>
-            ${esc(displayName || 'Student')} • Account
-          </button>
-        </div>
-      ` : `
-        <button type="button" class="btn btn-glass btn-block" id="mobile-login-btn">
-          ${icon('logIn')} Login / Student Account
-        </button>
-      `;
-      const closeD = () => {
-        document.getElementById('mobile-drawer')?.classList.remove('is-open');
-        document.getElementById('mobile-backdrop')?.classList.remove('is-open');
-      };
-      const mAdm = mobileSlot.querySelector('#mobile-admin-btn');
-      mAdm && mAdm.addEventListener('click', () => { closeD(); window.SkillBridge.admin.openAdminPanel(); });
-      const mBtn = mobileSlot.querySelector('#mobile-account-btn, #mobile-login-btn');
-      mBtn && mBtn.addEventListener('click', () => { closeD(); openAuthModal((acc || sbUser) ? 'account' : 'main'); });
-    }
+    if (desktopSlot) desktopSlot.innerHTML = '';
+    if (mobileSlot) mobileSlot.innerHTML = '';
   }
 
   window.SkillBridge.auth = {
