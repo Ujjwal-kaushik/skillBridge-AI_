@@ -636,7 +636,14 @@
           <button type="button" class="btn btn-navy btn-sm" data-close-modal>Close</button>
         `,
         onMount(overlay) {
-          overlay.querySelector('#app-withdraw').addEventListener('click', () => {
+          overlay.querySelector('#app-withdraw').addEventListener('click', async () => {
+            if (window.SkillBridge.backend && window.SkillBridge.backend.getUser()) {
+              const r = await window.SkillBridge.backend.withdrawApplication(internshipId);
+              if (!r.ok && !r.localOnly) {
+                window.SkillBridge.ui.toast(`Could not withdraw from cloud: ${r.error}`, 'error');
+                return;
+              }
+            }
             window.SkillBridge.store.actions.withdrawApplication(internshipId);
             window.SkillBridge.ui.closeModal();
             window.SkillBridge.ui.toast(`Withdrew your application for ${item.role}.`, 'info');
@@ -740,7 +747,7 @@
           }
         });
 
-        overlay.querySelector('#ap-submit-btn').addEventListener('click', () => {
+        overlay.querySelector('#ap-submit-btn').addEventListener('click', async () => {
           const fullName = overlay.querySelector('#ap-name').value.trim();
           const email = overlay.querySelector('#ap-email').value.trim();
           const phone = overlay.querySelector('#ap-phone').value.trim();
@@ -765,7 +772,7 @@
               ? `SkillBridge Resume Builder (${resumeScore}/100)`
               : 'Not attached';
 
-          window.SkillBridge.store.actions.submitApplication(internshipId, {
+          const payload = {
             role: item.role,
             org: item.org,
             fullName,
@@ -777,10 +784,37 @@
             linkedin,
             coverNote,
             resumeLabel
+          };
+
+          const submitBtn = overlay.querySelector('#ap-submit-btn');
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Submitting...';
+          let savedToCloud = false;
+
+          if (window.SkillBridge.backend && window.SkillBridge.backend.getUser()) {
+            const res = await window.SkillBridge.backend.submitApplication(internshipId, payload);
+            if (!res.ok && !res.localOnly) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = `${icon('send')} Submit Application`;
+              err.textContent = res.error || 'Could not submit application.';
+              err.style.display = 'block';
+              return;
+            }
+            savedToCloud = res.ok;
+          }
+
+          window.SkillBridge.store.actions.submitApplication(internshipId, {
+            ...payload,
+            status: savedToCloud ? 'Submitted' : 'Submitted (Local)'
           });
 
           window.SkillBridge.ui.closeModal();
-          window.SkillBridge.ui.toast(`Application submitted for ${item.role}! View it anytime in Internships or Dashboard.`, 'success');
+          window.SkillBridge.ui.toast(
+            savedToCloud
+              ? `Application saved to Supabase database for ${item.role}!`
+              : `Application saved locally for ${item.role}. Sign in to store it in the cloud database!`,
+            'success'
+          );
         });
       }
     });

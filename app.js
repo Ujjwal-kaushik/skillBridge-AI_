@@ -78,6 +78,8 @@
   function closeModal() {
     const overlay = document.getElementById('app-modal');
     if (!overlay) return;
+    const dialog = overlay.querySelector('.modal-dialog');
+    if (dialog) dialog.style.maxWidth = '';
     overlay.classList.remove('is-open');
     document.body.style.overflow = '';
   }
@@ -204,12 +206,36 @@
     renderAll();
     setupNavigation();
 
+    // Connect live Supabase Auth & hydrate signed-in student's Postgres workspace
+    if (window.SkillBridge.backend && window.SkillBridge.backend.isAvailable()) {
+      window.SkillBridge.backend.bootstrapAuth(async (user, event) => {
+        if (user) {
+          const [row, apps] = await Promise.all([
+            window.SkillBridge.backend.fetchStudentData(user.id),
+            window.SkillBridge.backend.fetchMyApplications(user.id)
+          ]);
+          window.SkillBridge.store.actions.hydrateFromCloud(user, row, apps);
+          if (!row) {
+            await window.SkillBridge.backend.upsertStudentRow(window.SkillBridge.store.getState());
+          }
+          window.SkillBridge.auth && window.SkillBridge.auth.renderHeaderAuth();
+          if (event === 'SIGNED_IN') {
+            window.SkillBridge.ui.toast('Synced your student workspace from Supabase!', 'success');
+          }
+        } else if (event === 'SIGNED_OUT') {
+          window.SkillBridge.auth && window.SkillBridge.auth.renderHeaderAuth();
+        }
+      });
+    }
+
     // Gently show Login / Visitor choice once if user hasn't picked a mode yet
     const sess = window.SkillBridge.store.getSession();
     if (sess.mode === 'guest' && window.SkillBridge.auth) {
       setTimeout(() => {
-        window.SkillBridge.auth.openAuthModal('main');
-      }, 450);
+        if (!(window.SkillBridge.backend && window.SkillBridge.backend.getUser())) {
+          window.SkillBridge.auth.openAuthModal('main');
+        }
+      }, 650);
     }
 
     // Sync dependent views cleanly when store updates

@@ -135,6 +135,9 @@
     safeWriteJSON(localStorage, storageKeyForSession(), state);
     safeWriteJSON(localStorage, ACCOUNTS_KEY, accounts);
     safeWriteJSON(localStorage, SESSION_KEY, session);
+    if (window.SkillBridge.backend && window.SkillBridge.backend.getUser()) {
+      window.SkillBridge.backend.scheduleSync(state);
+    }
   }
 
   function notify(topic) {
@@ -231,6 +234,72 @@
   }
 
   const actions = {
+    hydrateFromCloud(user, row, apps) {
+      if (!user) return;
+      const meta = user.user_metadata || {};
+      const appMeta = user.app_metadata || {};
+      const acc = {
+        id: 'sb_' + user.id,
+        supabaseUserId: user.id,
+        provider: appMeta.provider || 'email',
+        name: (row && row.full_name) || meta.full_name || meta.name || (user.email ? user.email.split('@')[0] : user.phone || 'Student'),
+        email: (row && row.email) || user.email || '',
+        phone: (row && row.phone) || user.phone || '',
+        isAdmin: appMeta.role === 'admin',
+        lastLoginAt: new Date().toISOString()
+      };
+      const idx = accounts.findIndex(a => a.id === acc.id);
+      if (idx >= 0) accounts[idx] = acc; else accounts.unshift(acc);
+      session = { mode: 'account', accountId: acc.id };
+
+      const base = createDefaultState(acc);
+      if (row) {
+        base.profile = {
+          name: row.full_name || acc.name,
+          college: row.college || '',
+          weeklyHours: row.weekly_hours || 10
+        };
+        base.selectedCareerId = row.selected_career_id || base.selectedCareerId;
+        base.activeRoadmapId = row.active_roadmap_id || base.activeRoadmapId;
+        base.roadmapProgress = row.roadmap_progress && Object.keys(row.roadmap_progress).length ? row.roadmap_progress : base.roadmapProgress;
+        base.skillStatuses = row.skill_statuses && Object.keys(row.skill_statuses).length ? { ...base.skillStatuses, ...row.skill_statuses } : base.skillStatuses;
+        base.projectStatuses = row.project_statuses || {};
+        base.assessment = row.assessment && Object.keys(row.assessment).length ? row.assessment : base.assessment;
+        base.resume = row.resume && row.resume.personal ? { ...base.resume, ...row.resume, personal: { ...base.resume.personal, ...row.resume.personal } } : base.resume;
+        base.internships.saved = Array.isArray(row.saved_internships) ? row.saved_internships : [];
+        base.practicedQA = Array.isArray(row.practiced_qa) ? row.practiced_qa : [];
+        base.searchChecklist = Array.isArray(row.search_checklist) ? row.search_checklist : [];
+      }
+      if (Array.isArray(apps)) {
+        base.internships.applications = {};
+        base.internships.applied = [];
+        apps.forEach(a => {
+          base.internships.applications[a.internship_id] = {
+            id: a.id,
+            internshipId: a.internship_id,
+            role: a.role_title,
+            org: a.organization,
+            fullName: a.full_name,
+            email: a.email,
+            phone: a.phone,
+            gradYear: a.grad_year,
+            college: a.college,
+            github: a.github_url,
+            linkedin: a.linkedin_url,
+            coverNote: a.cover_note,
+            resumeLabel: a.resume_label,
+            status: a.status,
+            submittedAt: new Date(a.created_at).toLocaleString()
+          };
+          if (!base.internships.applied.includes(a.internship_id)) base.internships.applied.push(a.internship_id);
+        });
+      }
+      state = base;
+      safeWriteJSON(localStorage, storageKeyForSession(), state);
+      safeWriteJSON(localStorage, ACCOUNTS_KEY, accounts);
+      safeWriteJSON(localStorage, SESSION_KEY, session);
+      listeners.forEach(fn => { try { fn(state, 'all'); } catch (e) {} });
+    },
     /* ---------- ACCOUNT & AUTH (Local Multi-Account Demo) ---------- */
     signInWithProvider({ provider, name, email, phone, password }) {
       const cleanEmail = (email || '').trim().toLowerCase();

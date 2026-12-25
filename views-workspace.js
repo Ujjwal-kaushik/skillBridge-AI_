@@ -707,9 +707,9 @@
             <tr><td><strong>AI Career Assessment</strong></td><td><span class="badge badge-demo">Demo Engine</span></td><td>Transparent rule-based weighted scoring across 8 questions (no live LLM API).</td></tr>
             <tr><td><strong>Roadmaps, Skills &amp; Projects</strong></td><td><span class="badge badge-beginner">Fully Interactive</span></td><td>Real client-side state persisted in your browser's <code>localStorage</code>.</td></tr>
             <tr><td><strong>Resume Builder &amp; PDF</strong></td><td><span class="badge badge-beginner">Fully Interactive</span></td><td>Live preview + genuine pure-JS vector PDF 1.4 export &amp; print stylesheet.</td></tr>
-            <tr><td><strong>Student Accounts &amp; Auth</strong></td><td><span class="badge badge-demo">Local Demo Auth</span></td><td>Google, LinkedIn, GitHub, Facebook, Phone OTP &amp; Visitor mode persist per-account in <code>localStorage</code> (no live OAuth/SMS server).</td></tr>
-            <tr><td><strong>Internship Listings &amp; Apply</strong></td><td><span class="badge badge-demo">In-App Demo</span></td><td>Apply directly via the in-app form; submissions save to your account (fictional listings, not sent to real employers).</td></tr>
-            <tr><td><strong>Student Dashboard &amp; Contact</strong></td><td><span class="badge badge-demo">Local Demo</span></td><td>Sample metrics synced to your actions; contact messages saved locally (no email sent).</td></tr>
+            <tr><td><strong>Student Accounts &amp; Auth</strong></td><td><span class="badge badge-beginner">Live Supabase Auth</span></td><td>Email/Password live now; Google, LinkedIn, GitHub, Facebook &amp; Phone OTP wired to Supabase Auth. Visitor mode stays free.</td></tr>
+            <tr><td><strong>Internship Listings &amp; Apply</strong></td><td><span class="badge badge-beginner">Live Postgres Storage</span></td><td>Sample listings with direct in-app application forms persisted securely in <code>internship_applications</code> (RLS protected).</td></tr>
+            <tr><td><strong>Student Dashboard &amp; Contact</strong></td><td><span class="badge badge-beginner">Live Cloud Sync</span></td><td>Student profiles &amp; contact messages sync to Supabase Postgres; admins view all records via the RLS-protected Admin Console.</td></tr>
           </tbody>
         </table>
       </div>
@@ -798,7 +798,7 @@
 
     const form = el.querySelector('#contact-form');
     if (form) {
-      form.addEventListener('submit', e => {
+      form.addEventListener('submit', async e => {
         e.preventDefault();
         const name = el.querySelector('#ct-name').value.trim();
         const email = el.querySelector('#ct-email').value.trim();
@@ -821,10 +821,18 @@
           return;
         }
 
+        let cloudOk = false;
+        if (window.SkillBridge.backend && window.SkillBridge.backend.isAvailable()) {
+          const res = await window.SkillBridge.backend.submitContactMessage({ name, email, topic, message });
+          cloudOk = res.ok;
+        }
         window.SkillBridge.store.actions.addContactMessage({ name, email, topic, message });
         stateUI.contactSubmitted = true;
         renderAboutContact();
-        window.SkillBridge.ui.toast('Message validated & saved locally (Demo Mode)!', 'success');
+        window.SkillBridge.ui.toast(
+          cloudOk ? 'Message sent & stored in Supabase database!' : 'Message saved locally (offline fallback).',
+          'success'
+        );
       });
     }
   }
