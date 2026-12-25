@@ -50,8 +50,8 @@
         <div class="auth-demo-note" style="margin-bottom:16px;background:var(--purple-50);border-color:var(--purple-200)">
           ${icon('lock')}
           <span>${hasLiveBackend()
-            ? '<strong>Connected to Supabase Cloud Database:</strong> Your fixed student account syncs across devices securely.'
-            : '<strong>Offline Mode:</strong> Supabase SDK is unreachable right now; account will save locally in this browser.'}</span>
+            ? '<strong>Secure Cloud Workspace:</strong> Your progress, resume, and applications sync privately across devices. Only you can view your data.'
+            : '<strong>Offline Mode:</strong> Currently offline — your account will save locally in this browser.'}</span>
         </div>
         <form id="auth-email-form" novalidate style="display:flex;flex-direction:column;gap:14px">
           ${isSignup ? `
@@ -149,7 +149,7 @@
       const body = step === 'phone' ? `
         <div class="auth-demo-note" style="margin-bottom:16px">
           ${icon('info')}
-          <span><strong>Supabase Phone OTP:</strong> Enter your number with country code (e.g., <code>+91...</code>). Requires an SMS provider (Twilio/MessageBird) enabled in Supabase Dashboard → Authentication → Providers → Phone.</span>
+          <span><strong>Phone OTP Sign-In:</strong> Enter your phone number with country code (e.g., <code>+91...</code>). If SMS verification is not enabled yet, please sign in with <strong>Email &amp; Password</strong>.</span>
         </div>
         <form id="auth-phone-form" novalidate style="display:flex;flex-direction:column;gap:14px">
           <div class="field">
@@ -287,9 +287,9 @@
         Sign in to keep a <strong>fixed student account</strong> synced to our Supabase cloud database — your roadmaps, projects, resume, and internship applications stay saved everywhere you log in.
       </p>
 
-      <div class="auth-demo-note" style="margin-bottom:16px;background:var(--emerald-50);border-color:#a7f3d0">
-        ${icon('checkCircle')}
-        <span><strong>Email &amp; Password</strong> connects live to Supabase right now. Google, LinkedIn, GitHub, Facebook &amp; Phone OTP are wired to real Supabase Auth (enable each provider's API keys in your Supabase Dashboard).</span>
+      <div class="auth-demo-note" style="margin-bottom:16px;background:var(--purple-50);border-color:var(--purple-200)">
+        ${icon('lock')}
+        <span><strong>Private Student Workspace:</strong> Sign in with <strong>Email &amp; Password</strong> to save and sync your progress securely. Social &amp; phone logins are optional providers enabled by the site admin.</span>
       </div>
 
       <div class="auth-providers-grid">
